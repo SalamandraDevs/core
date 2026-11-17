@@ -31,7 +31,7 @@ export declare class OpenBaoKeysProvider implements IKeysProvider {
     private snapshot;
     /** Single-flight wrapper over refreshSnapshot; concurrent callers share one document read. */
     private readonly synchronize;
-    /** OpenBao origin read from `BAO_ADDR`. */
+    /** OpenBao origin taken from the configured `baoAddr`. */
     private readonly baseUrl;
     /** Runtime OpenBao token read from `BAO_TOKEN`. */
     private readonly token;
@@ -41,8 +41,7 @@ export declare class OpenBaoKeysProvider implements IKeysProvider {
      * @param refreshCooldownSecs - Minimum time between two re-reads of the lifecycle
      *   document triggered by an unknown `kid`; it bounds how often a verification miss may
      *   synchronize the snapshot from OpenBao.
-     * @throws {CustomError} ENV_VAR_ERROR when `BAO_ADDR` or `BAO_TOKEN` is missing, blank,
-     *   or malformed.
+     * @throws {CustomError} ENV_VAR_ERROR when `BAO_TOKEN` is missing or blank.
      */
     constructor(config: OpenBaoSigningKeysConfig, algorithm: 'ES256', refreshCooldownSecs: number);
     /**

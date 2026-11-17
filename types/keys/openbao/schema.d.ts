@@ -9,13 +9,16 @@ import { z } from 'zod';
  * - RequestTimeoutMs: Deadline applied to every OpenBao HTTP request.
  * - RefreshCooldownSecs: Minimum time between two re-reads of the lifecycle document
  *   triggered by an unknown `kid`.
- * - BaoAddr: OpenBao origin without embedded credentials; read from `BAO_ADDR`.
+ * - BaoAddr: OpenBao origin without embedded credentials; a deployment setting written in the
+ *   configuration file.
  * - BaoToken: Runtime OpenBao token; a secret, read from `BAO_TOKEN`.
  *
  * @remarks
- * `baoAddr` and `baoToken` are marked `.meta({ env })`, so `loadEnvVariables` resolves them
- * from `BAO_ADDR` and `BAO_TOKEN` and hands the values to the provider; the configuration
- * file holds only placeholders, so the token never appears in the config object.
+ * Only `baoToken` is marked `.meta({ env })`, so `loadEnvVariables` resolves it from
+ * `BAO_TOKEN` and hands the value to the provider; the configuration file holds only its
+ * placeholder, so the token never appears in the config object. `baoAddr` locates a backing
+ * service rather than carrying a secret, so it is configuration like any other address and
+ * varies per deployment file.
  */
 export declare const openBaoSigningKeysConfigSchema: z.ZodObject<{
     transitMount: z.ZodString;

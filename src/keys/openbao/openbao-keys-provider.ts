@@ -51,7 +51,7 @@ export class OpenBaoKeysProvider implements IKeysProvider {
   /** Single-flight wrapper over refreshSnapshot; concurrent callers share one document read. */
   private readonly synchronize = singleFlight(() => this.refreshSnapshot());
 
-  /** OpenBao origin read from `BAO_ADDR`. */
+  /** OpenBao origin taken from the configured `baoAddr`. */
   private readonly baseUrl: string;
 
   /** Runtime OpenBao token read from `BAO_TOKEN`. */
@@ -63,19 +63,18 @@ export class OpenBaoKeysProvider implements IKeysProvider {
    * @param refreshCooldownSecs - Minimum time between two re-reads of the lifecycle
    *   document triggered by an unknown `kid`; it bounds how often a verification miss may
    *   synchronize the snapshot from OpenBao.
-   * @throws {CustomError} ENV_VAR_ERROR when `BAO_ADDR` or `BAO_TOKEN` is missing, blank,
-   *   or malformed.
+   * @throws {CustomError} ENV_VAR_ERROR when `BAO_TOKEN` is missing or blank.
    */
   constructor(
     private readonly config: OpenBaoSigningKeysConfig,
     private readonly algorithm: 'ES256',
     private readonly refreshCooldownSecs: number
   ) {
-    // loadEnvVariables reads and validates connection variables from
-    // the config schema's `meta.env` fields name.
-    const { baoAddr, baoToken } = loadEnvVariables(openBaoSigningKeysConfigSchema);
+    // The address is plain configuration; only the token is resolved from the environment,
+    // through the schema field marked `meta.env`.
+    const { baoToken } = loadEnvVariables(openBaoSigningKeysConfigSchema);
 
-    this.baseUrl = baoAddr;
+    this.baseUrl = config.baoAddr;
     this.token = baoToken;
   }
 
